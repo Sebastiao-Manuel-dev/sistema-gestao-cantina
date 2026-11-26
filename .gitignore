@@ -1,0 +1,8 @@
+node_modules/
+npm-cache/
+dist/
+.angular/
+.env
+*.log
+.vscode/
+**/npm-cache/

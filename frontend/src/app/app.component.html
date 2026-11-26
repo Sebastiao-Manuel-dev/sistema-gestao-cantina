@@ -1,0 +1,532 @@
+
+
+<!-- SPINNER DE PROCESSAMENTO GLOBAL -->
+<div *ngIf="carregando" class="spinner-overlay d-flex align-items-center justify-content-center">
+  <div class="text-center text-white">
+    <div class="spinner-border text-primary" style="width: 3.5rem; height: 3.5rem;" role="status"></div>
+    <p class="mt-3 fw-bold fs-5">A processar, aguarde...</p>
+  </div>
+</div>
+
+<!-- 1. LANDING PAGE ATRAENTE -->
+<div *ngIf="tela === 'landing'" class="landing-bg d-flex align-items-center justify-content-center min-vh-100 p-4">
+  <div class="card border-0 shadow-lg p-5 text-center bg-white rounded-4" style="max-width: 550px;">
+    <div class="mb-3">
+      <div class="icon-circle bg-primary text-white mx-auto shadow">
+        <i class="bi bi-shop display-4"></i>
+      </div>
+    </div>
+    <h2 class="fw-bold text-dark mb-2">Sistema de Gestão de Cantina Sebastian dev-10</h2>
+    <p class="text-muted mb-4 fs-6">
+      Controlo inteligente de vendas em tempo real, gestão completa de stock e administração de colaboradores de forma simples e segura.
+    </p>
+    <div class="d-flex justify-content-center gap-3 mb-4">
+      <span class="badge bg-light text-primary border p-2"><i class="bi bi-lightning-charge-fill me-1"></i> Caixa Rápido</span>
+      <span class="badge bg-light text-success border p-2"><i class="bi bi-box-seam-fill me-1"></i> Control de Stock</span>
+      <span class="badge bg-light text-dark border p-2"><i class="bi bi-shield-lock-fill me-1"></i> Acesso Seguro</span>
+    </div>
+    <button class="btn btn-primary btn-lg rounded-pill fw-bold shadow-sm w-100 py-3" (click)="tela = 'login'">
+      Iniciar Sessão no Sistema <i class="bi bi-arrow-right-circle ms-2"></i>
+    </button>
+  </div>
+</div>
+
+<!-- 2. TELA DE LOGIN -->
+<div *ngIf="tela === 'login'" class="landing-bg d-flex align-items-center justify-content-center min-vh-100 p-3">
+  <div class="card p-4 border-custom shadow-lg w-100 bg-white rounded-4" style="max-width: 420px;">
+    <div class="text-center mb-4">
+      <i class="bi bi-person-circle text-primary display-3"></i>
+      <h3 class="fw-bold mt-2 text-dark">Acesso ao Sistema</h3>
+      <small class="text-muted">Insira as suas credenciais para continuar</small>
+    </div>
+
+    <div *ngIf="mensagemErro" class="alert alert-danger py-2 small mb-3">
+      <i class="bi bi-x-circle-fill me-1"></i> {{ mensagemErro }}
+    </div>
+
+    <form (ngSubmit)="fazerLogin()">
+      <div class="mb-3">
+        <label class="form-label fw-semibold"><i class="bi bi-person-fill me-1 text-primary"></i> Utilizador</label>
+        <input type="text" [(ngModel)]="usuarioInput" name="usuario" class="form-control" placeholder="admin, gerente ou vendedor" required />
+      </div>
+      <div class="mb-4">
+        <label class="form-label fw-semibold"><i class="bi bi-key-fill me-1 text-primary"></i> Senha</label>
+        <input type="password" [(ngModel)]="senhaInput" name="senha" class="form-control" placeholder="••••••" required />
+      </div>
+      <button type="submit" class="btn btn-primary w-100 py-2 fw-bold rounded-3 shadow-sm">
+        Entrar <i class="bi bi-box-arrow-in-right ms-1"></i>
+      </button>
+      <button type="button" class="btn btn-link w-100 mt-2 text-decoration-none text-muted" (click)="tela = 'landing'">
+        <i class="bi bi-arrow-left me-1"></i> Voltar à página inicial
+      </button>
+    </form>
+  </div>
+</div>
+
+<!-- 3. PAINEL PRINCIPAL -->
+<div *ngIf="tela === 'painel'" class="d-flex flex-column flex-md-row min-vh-100">
+  
+  <!-- MENU LATERAL -->
+  <div class="sidebar p-3 d-flex flex-column justify-content-between">
+    <div>
+      <div class="border-bottom border-secondary pb-3 mb-3">
+        <h4 class="text-warning fw-bold m-0"><i class="bi bi-cup-hot-fill me-2"></i>Cantina do bairro Djalou</h4>
+        <small class="text-light d-block mt-2">
+          <i class="bi bi-person-badge me-1"></i> Utilizador: <strong>{{ usuarioLogado?.nome }}</strong> ({{ usuarioLogado?.cargo }})
+        </small>
+      </div>
+
+      <ul class="nav nav-pills flex-column mb-auto">
+        <li class="nav-item">
+          <button class="nav-link w-100 text-start" [class.active]="paginaAtual === 'venda_direta'" (click)="paginaAtual = 'venda_direta'">
+            <i class="bi bi-cart-check-fill me-2"></i> Caixa (PDV)
+          </button>
+        </li>
+        <li class="nav-item">
+          <button class="nav-link w-100 text-start" [class.active]="paginaAtual === 'historico_faturas'" (click)="paginaAtual = 'historico_faturas'; carregarFaturas()">
+            <i class="bi bi-receipt-cutoff me-2"></i> Histórico de Faturas
+          </button>
+        </li>
+        <li class="nav-item" *ngIf="guard.podeAcessarProdutos(usuarioLogado?.cargo)">
+          <button class="nav-link w-100 text-start" [class.active]="paginaAtual === 'produtos'" (click)="paginaAtual = 'produtos'; carregarProdutos()">
+            <i class="bi bi-box-seam-fill me-2"></i> Gestão de Produtos
+          </button>
+        </li>
+        <li class="nav-item" *ngIf="guard.podeAcessarFuncionarios(usuarioLogado?.cargo)">
+          <button class="nav-link w-100 text-start" [class.active]="paginaAtual === 'funcionarios'" (click)="paginaAtual = 'funcionarios'; carregarFuncionarios()">
+            <i class="bi bi-people-fill me-2"></i> Gestão de Funcionários
+          </button>
+        </li>
+        <li class="nav-item" *ngIf="guard.podeAcessarBalanco(usuarioLogado?.cargo)">
+          <button class="nav-link w-100 text-start" [class.active]="paginaAtual === 'balanco'" (click)="paginaAtual = 'balanco'; carregarBalanco()">
+            <i class="bi bi-graph-up-arrow me-2"></i> Balanço Financeiro
+          </button>
+        </li>
+        <li class="nav-item">
+          <button class="nav-link w-100 text-start" [class.active]="paginaAtual === 'seguranca'" (click)="paginaAtual = 'seguranca'">
+            <i class="bi bi-shield-lock-fill me-2"></i> Segurança e Privacidade
+          </button>
+        </li>
+      </ul>
+    </div>
+
+    <div class="pt-3 border-top border-secondary">
+      <button class="btn btn-outline-danger w-100 fw-bold" (click)="sair()">
+        <i class="bi bi-box-arrow-left me-2"></i> Sair do Sistema
+      </button>
+    </div>
+  </div>
+
+  <!-- CONTEÚDO PRINCIPAL -->
+  <div class="flex-fill p-4 bg-light overflow-auto">
+    
+    <!-- NOTIFICAÇÕES -->
+    <div *ngIf="mensagemSucesso" class="alert alert-success alert-dismissible fade show py-2 mb-3 shadow-sm">
+      <i class="bi bi-check-circle-fill me-2"></i> {{ mensagemSucesso }}
+    </div>
+    <div *ngIf="mensagemErro" class="alert alert-danger alert-dismissible fade show py-2 mb-3 shadow-sm">
+      <i class="bi bi-x-circle-fill me-2"></i> {{ mensagemErro }}
+    </div>
+
+    <!-- 1. CAIXA / PDV -->
+    <div *ngIf="paginaAtual === 'venda_direta'">
+      <h3 class="fw-bold mb-3 text-dark"><i class="bi bi-shop me-2 text-primary"></i>Ponto de Venda (Caixa)</h3>
+      
+      <div class="row g-3">
+        <!-- CATÁLOGO DE PRODUTOS -->
+        <div class="col-lg-7">
+          <div class="card p-3 border-custom mb-3 bg-white shadow-sm">
+            <div class="row g-2">
+              <div class="col-md-6">
+                <input type="text" [(ngModel)]="filtroProdNome" placeholder="Procurar produto..." class="form-control form-control-sm" />
+              </div>
+              <div class="col-md-6">
+                <input type="text" [(ngModel)]="filtroProdCategoria" placeholder="Filtrar por Categoria..." class="form-control form-control-sm" />
+              </div>
+            </div>
+          </div>
+
+          <div class="row g-3">
+            <div class="col-md-4" *ngFor="let p of produtosFiltrados">
+              <div class="card p-3 text-center border-custom h-100 bg-white shadow-sm d-flex flex-column justify-content-between">
+                <div>
+                  <h6 class="fw-bold mb-1 text-dark">{{ p.nome }}</h6>
+                  <small class="text-muted d-block mb-1">Marca: {{ p.marca }}</small>
+                  <span class="fs-5 fw-bold text-success d-block">KZ {{ p.preco_venda | number:'1.2-2' }}</span>
+                  <small [class.text-danger]="p.estoque === 0" [class.text-secondary]="p.estoque > 0" class="d-block mt-1 fw-bold">
+                    Stock: {{ p.estoque }}
+                  </small>
+                </div>
+                <button class="btn btn-primary btn-sm w-100 mt-3 fw-bold" [disabled]="p.estoque === 0" (click)="adicionarAoCarrinho(p)">
+                  <i class="bi bi-cart-plus-fill me-1"></i> Adicionar
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CARRINHO DE COMPRAS COM CÁLCULOS INSTANTÂNEOS -->
+        <div class="col-lg-5">
+          <div class="card p-3 border-custom bg-white shadow-sm">
+            <h5 class="fw-bold mb-3 border-bottom pb-2 text-dark"><i class="bi bi-cart3 me-2 text-primary"></i>Carrinho de Compras</h5>
+            
+            <div class="table-responsive" style="max-height: 250px;">
+              <table class="table table-sm align-middle text-center">
+                <thead class="table-light">
+                  <tr>
+                    <th class="text-start">Item</th>
+                    <th>Qtd</th>
+                    <th>Subtotal</th>
+                    <th>Ações</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let item of carrinho">
+                    <td class="text-start fw-semibold">{{ item.produto_nome }}</td>
+                    <td>{{ item.quantidade }}</td>
+                    <td class="fw-bold">KZ {{ item.subtotal | number:'1.2-2' }}</td>
+                    <td>
+                      <button class="btn btn-sm btn-outline-success py-0 px-2 me-1" (click)="alterarQtdCarrinho(item, 1)">+</button>
+                      <button class="btn btn-sm btn-outline-danger py-0 px-2" (click)="alterarQtdCarrinho(item, -1)">-</button>
+                    </td>
+                  </tr>
+                  <tr *ngIf="carrinho.length === 0">
+                    <td colspan="4" class="text-muted py-3">Carrinho vazio</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="border-top pt-3 mt-2">
+              <div class="d-flex justify-content-between fs-4 fw-bold mb-3">
+                <span>Total:</span>
+                <span class="text-success">KZ {{ totalCarrinho | number:'1.2-2' }}</span>
+              </div>
+              
+              <div class="mb-2">
+                <label class="form-label small fw-bold">Nome do Cliente:</label>
+                <input type="text" [(ngModel)]="clienteNome" class="form-control form-control-sm" placeholder="Consumidor Final" />
+              </div>
+
+              <div class="mb-2">
+                <label class="form-label small fw-bold">Valor Pago (KZ):</label>
+                <input type="number" [(ngModel)]="valorPago" (input)="calcularTroco()" class="form-control form-control-sm" placeholder="0.00" />
+              </div>
+
+              <div class="d-flex justify-content-between fw-bold text-muted mb-3 fs-6">
+                <span>Troco:</span>
+                <span class="text-dark">KZ {{ trocoCalculado | number:'1.2-2' }}</span>
+              </div>
+
+              <button class="btn btn-success w-100 fw-bold py-2 shadow-sm" [disabled]="carrinho.length === 0" (click)="finalizarCompra()">
+                Finalizar Venda <i class="bi bi-check-circle-fill ms-1"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. GESTÃO DE PRODUTOS (Sem pesquisa inicial, com confirmação de exclusão) -->
+    <div *ngIf="paginaAtual === 'produtos'">
+      <h3 class="fw-bold mb-3 text-dark"><i class="bi bi-box-seam-fill me-2 text-primary"></i>Gestão de Produtos</h3>
+
+      <!-- Formulário de Cadastro/Edição -->
+      <div class="card p-3 border-custom bg-white mb-4 shadow-sm">
+        <h5 class="fw-bold mb-3">{{ produtoEmEdicao.id ? 'Editar Produto' : 'Cadastrar Novo Produto' }}</h5>
+        <div class="row g-3">
+          <div class="col-md-3">
+            <input type="text" [(ngModel)]="produtoEmEdicao.nome" class="form-control" placeholder="Nome do Produto" />
+          </div>
+          <div class="col-md-2">
+            <input type="text" [(ngModel)]="produtoEmEdicao.marca" class="form-control" placeholder="Marca" />
+          </div>
+          <div class="col-md-2">
+            <input type="text" [(ngModel)]="produtoEmEdicao.categoria" class="form-control" placeholder="Categoria" />
+          </div>
+          <div class="col-md-2">
+            <input type="number" [(ngModel)]="produtoEmEdicao.preco_compra" class="form-control" placeholder="Preço Compra (KZ)" />
+          </div>
+          <div class="col-md-2">
+            <input type="number" [(ngModel)]="produtoEmEdicao.preco_venda" class="form-control" placeholder="Preço Venda (KZ)" />
+          </div>
+          <div class="col-md-1">
+            <input type="number" [(ngModel)]="produtoEmEdicao.estoque" class="form-control" placeholder="Stock" />
+          </div>
+        </div>
+        <div class="mt-3 text-end">
+          <button class="btn btn-secondary btn-sm me-2" *ngIf="produtoEmEdicao.id" (click)="produtoEmEdicao = novoProdutoObj()">Cancelar</button>
+          <button class="btn btn-primary btn-sm fw-bold px-4" (click)="salvarProduto()">
+            <i class="bi bi-check-square-fill me-1"></i> Salvar
+          </button>
+        </div>
+      </div>
+
+      <!-- Filtros Exclusivos -->
+      <div class="card p-3 border-custom bg-white mb-3 shadow-sm">
+        <div class="row g-2 align-items-center">
+          <div class="col-md-3">
+            <input type="text" [(ngModel)]="filtroProdNome" placeholder="Filtrar por Nome..." class="form-control form-control-sm" />
+          </div>
+          <div class="col-md-3">
+            <input type="text" [(ngModel)]="filtroProdMarca" placeholder="Filtrar por Marca..." class="form-control form-control-sm" />
+          </div>
+          <div class="col-md-3">
+            <input type="text" [(ngModel)]="filtroProdCategoria" placeholder="Filtrar por Categoria..." class="form-control form-control-sm" />
+          </div>
+          <div class="col-md-3">
+            <div class="form-check form-switch pt-1">
+              <input class="form-check-input" type="checkbox" [(ngModel)]="mostrarSomenteEsgotados" id="esgotadosCheck">
+              <label class="form-check-label fw-bold text-danger" for="esgotadosCheck">
+                <i class="bi bi-exclamation-triangle-fill me-1"></i> Apenas Stock Esgotado ({{ produtosEsgotados.length }})
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabela de Produtos -->
+      <div class="card border-custom bg-white shadow-sm">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>ID</th>
+              <th>Nome</th>
+              <th>Marca</th>
+              <th>Categoria</th>
+              <th>P. Compra</th>
+              <th>P. Venda</th>
+              <th>Stock</th>
+              <th class="text-center">Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let p of produtosFiltrados">
+              <td>#{{ p.id }}</td>
+              <td class="fw-bold">{{ p.nome }}</td>
+              <td>{{ p.marca }}</td>
+              <td><span class="badge bg-secondary">{{ p.categoria }}</span></td>
+              <td>KZ {{ p.preco_compra | number:'1.2-2' }}</td>
+              <td class="text-success fw-bold">KZ {{ p.preco_venda | number:'1.2-2' }}</td>
+              <td><span class="badge" [class.bg-danger]="p.estoque === 0" [class.bg-success]="p.estoque > 0">{{ p.estoque }}</span></td>
+              <td class="text-center">
+                <button class="btn btn-sm btn-warning me-1" (click)="editarProduto(p)"><i class="bi bi-pencil-square"></i></button>
+                <button class="btn btn-sm btn-danger" (click)="excluirProduto(p.id)"><i class="bi bi-trash-fill"></i></button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 3. GESTÃO DE FUNCIONÁRIOS (Dados Expandidos + Filtro por Nome e Profissão) -->
+    <div *ngIf="paginaAtual === 'funcionarios'">
+      <h3 class="fw-bold mb-3 text-dark"><i class="bi bi-people-fill me-2 text-primary"></i>Gestão de Funcionários</h3>
+       <!-- Formulário Completo de Funcionário -->
+      <div class="card p-3 border-custom bg-white mb-4 shadow-sm">
+        <h5 class="fw-bold mb-3">{{ funcionarioEmEdicao.id ? 'Editar Colaborador' : 'Cadastrar Novo Colaborador' }}</h5>
+        <div class="row g-3">
+          <div class="col-md-4">
+            <label class="form-label small fw-bold">Nome Completo</label>
+            <input type="text" [(ngModel)]="funcionarioEmEdicao.nome_completo" class="form-control form-control-sm" />
+          </div>
+          <div class="col-md-2">
+            <label class="form-label small fw-bold">Data Nasc.</label>
+            <input type="date" [(ngModel)]="funcionarioEmEdicao.data_nasc" class="form-control form-control-sm" />
+          </div>
+          <div class="col-md-2">
+            <label class="form-label small fw-bold">Idade</label>
+            <input type="number" [(ngModel)]="funcionarioEmEdicao.idade" class="form-control form-control-sm" />
+          </div>
+          <div class="col-md-2">
+            <label class="form-label small fw-bold">Sexo</label>
+            <select [(ngModel)]="funcionarioEmEdicao.sexo" class="form-select form-select-sm">
+              <option value="">Selecione</option>
+              <option value="Masculino">Masculino</option>
+              <option value="Feminino">Feminino</option>
+            </select>
+          </div>
+          <div class="col-md-2">
+            <label class="form-label small fw-bold">Estado Civil</label>
+            <input type="text" [(ngModel)]="funcionarioEmEdicao.estado_civil" class="form-control form-control-sm" placeholder="Ex: Solteiro(a)" />
+          </div>
+
+          <div class="col-md-3">
+            <label class="form-label small fw-bold">Profissão / Cargo</label>
+            <input type="text" [(ngModel)]="funcionarioEmEdicao.profissao" class="form-control form-control-sm" />
+          </div>
+          <div class="col-md-3">
+            <label class="form-label small fw-bold">Nº Bilhete de Identidade (BI)</label>
+            <input type="text" [(ngModel)]="funcionarioEmEdicao.numero_bi" class="form-control form-control-sm" />
+          </div>
+          <div class="col-md-3">
+            <label class="form-label small fw-bold">Telefone Próprio</label>
+            <input type="text" [(ngModel)]="funcionarioEmEdicao.telefone" class="form-control form-control-sm" />
+          </div>
+          <div class="col-md-3">
+            <label class="form-label small fw-bold">Tel. Familiar</label>
+            <input type="text" [(ngModel)]="funcionarioEmEdicao.telefone_familiar" class="form-control form-control-sm" />
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label small fw-bold">Bairro Actual</label>
+            <input type="text" [(ngModel)]="funcionarioEmEdicao.bairro" class="form-control form-control-sm" />
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-bold">Salário Base (KZ)</label>
+            <input type="number" [(ngModel)]="funcionarioEmEdicao.salario_base" class="form-control form-control-sm" />
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-bold">Subsídios (KZ)</label>
+            <input type="number" [(ngModel)]="funcionarioEmEdicao.subsidios" class="form-control form-control-sm" />
+          </div>
+        </div>
+
+        <div class="mt-3 text-end">
+          <button class="btn btn-secondary btn-sm me-2" *ngIf="funcionarioEmEdicao.id" (click)="funcionarioEmEdicao = novoFuncionarioObj()">Cancelar</button>
+          <button class="btn btn-primary btn-sm fw-bold px-4" (click)="salvarFuncionario()">
+            <i class="bi bi-check-circle-fill me-1"></i> Salvar Funcionário
+          </button>
+        </div>
+      </div>
+
+      <!-- Filtros por Nome e Profissão -->
+      <div class="card p-3 border-custom bg-white mb-3 shadow-sm">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <input type="text" [(ngModel)]="filtroFuncNome" placeholder="Pesquisar funcionário por Nome..." class="form-control form-control-sm" />
+          </div>
+          <div class="col-md-6">
+            <input type="text" [(ngModel)]="filtroFuncProfissao" placeholder="Pesquisar por Profissão..." class="form-control form-control-sm" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabela Completa de Funcionários -->
+      <div class="card border-custom bg-white shadow-sm overflow-auto">
+        <table class="table table-hover align-middle mb-0 text-nowrap">
+          <thead class="table-light">
+            <tr>
+              <th>Nome</th>
+              <th>Profissão</th>
+              <th>Contacto</th>
+              <th>Tel. Familiar</th>
+              <th>Nº BI</th>
+              <th>Bairro</th>
+              <th>Salário Base</th>
+              <th class="text-center">Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let f of funcionariosFiltrados">
+              <td class="fw-bold">{{ f.nome_completo }}</td>
+              <td><span class="badge bg-info text-dark">{{ f.profissao }}</span></td>
+              <td>{{ f.telefone }}</td>
+              <td>{{ f.telefone_familiar || '-' }}</td>
+              <td>{{ f.numero_bi }}</td>
+              <td>{{ f.bairro || '-' }}</td>
+              <td class="fw-bold text-success">KZ {{ f.salario_base | number:'1.2-2' }}</td>
+              <td class="text-center">
+                <button class="btn btn-sm btn-warning me-1" (click)="editarFuncionario(f)"><i class="bi bi-pencil-square"></i></button>
+                <button class="btn btn-sm btn-danger" (click)="excluirFuncionario(f.id)"><i class="bi bi-trash-fill"></i></button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 4. HISTÓRICO DE FATURAS -->
+    <div *ngIf="paginaAtual === 'historico_faturas'">
+      <h3 class="fw-bold mb-3 text-dark"><i class="bi bi-receipt-cutoff me-2 text-primary"></i>Histórico de Faturas Emitidas</h3>
+      
+      <div class="row g-3">
+        <div class="col-md-7">
+          <div class="card border-custom bg-white shadow-sm">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>Nº Fatura</th>
+                  <th>Cliente</th>
+                  <th>Total</th>
+                  <th>Data</th>
+                  <th class="text-center">Ação</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let f of faturas">
+                  <td class="fw-bold">#{{ f.id }}</td>
+                  <td>{{ f.cliente_nome }}</td>
+                  <td class="text-success fw-bold">KZ {{ f.total | number:'1.2-2' }}</td>
+                  <td class="small">{{ f.data_venda | date:'dd/MM/yyyy HH:mm' }}</td>
+                  <td class="text-center">
+                    <button class="btn btn-sm btn-outline-primary me-1" (click)="verDetalhesFatura(f)"><i class="bi bi-eye-fill"></i> Ver</button>
+                    <button class="btn btn-sm btn-outline-danger" (click)="excluirFatura(f.id)"><i class="bi bi-trash"></i></button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="col-md-5">
+          <app-cantina-factura [fatura]="faturaSelecionada"></app-cantina-factura>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. BALANÇO FINANCEIRO -->
+    <div *ngIf="paginaAtual === 'balanco' && balanco">
+      <h3 class="fw-bold mb-3 text-dark"><i class="bi bi-graph-up-arrow me-2 text-primary"></i>Balanço Financeiro</h3>
+
+      <div class="row g-3 mb-4">
+        <div class="col-md-3">
+          <div class="card p-3 border-custom bg-white shadow-sm">
+            <span class="text-muted small fw-bold">Vendas do Dia</span>
+            <h4 class="fw-bold text-primary m-0 mt-2">KZ {{ balanco.faturamentoDia | number:'1.2-2' }}</h4>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="card p-3 border-custom bg-white shadow-sm">
+            <span class="text-muted small fw-bold">Vendas do Mês</span>
+            <h4 class="fw-bold text-success m-0 mt-2">KZ {{ balanco.vendasMes | number:'1.2-2' }}</h4>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="card p-3 border-custom bg-white shadow-sm">
+            <span class="text-muted small fw-bold">Custo de Salários/Mês</span>
+            <h4 class="fw-bold text-danger m-0 mt-2">KZ {{ balanco.custoFuncionarios | number:'1.2-2' }}</h4>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="card p-3 border-custom bg-white shadow-sm">
+            <span class="text-muted small fw-bold">Lucro Líquido Estimado</span>
+            <h4 class="fw-bold text-dark m-0 mt-2">KZ {{ balanco.lucroLiquidoDono | number:'1.2-2' }}</h4>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6. SEGURANÇA E PRIVACIDADE -->
+    <div *ngIf="paginaAtual === 'seguranca'">
+      <h3 class="fw-bold mb-3 text-dark"><i class="bi bi-shield-lock-fill me-2 text-primary"></i>Segurança e Alteração de Senha</h3>
+
+      <div class="card p-4 border-custom bg-white shadow-sm" style="max-width: 500px;">
+        <h5 class="fw-bold mb-3">Alterar Minha Senha</h5>
+        <div class="mb-3">
+          <label class="form-label small fw-bold">Senha Atual</label>
+          <input type="password" [(ngModel)]="senhaAtualInput" class="form-control" />
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-bold">Nova Senha</label>
+          <input type="password" [(ngModel)]="novaSenhaInput" class="form-control" />
+        </div>
+        <button class="btn btn-primary fw-bold w-100" (click)="trocarSenha()">
+          <i class="bi bi-check-circle-fill me-1"></i> Atualizar Senha
+        </button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
