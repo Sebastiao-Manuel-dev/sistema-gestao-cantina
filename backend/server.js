@@ -1,7 +1,5 @@
 
-
 require('dotenv').config();
-  
 const express = require('express');
 const mysql = require('mysql2/promise');
 const bcrypt = require('bcryptjs');
@@ -241,4 +239,4 @@ app.get('/api/balanco', async (req, res) => {
   }
 });
 
-app.listen(3000, () => console.log('Servidor de Cantina POS rodando na porta 3000'));
+app.listen(3000, () => console.log('Servidor da Cantina rodando na porta 3000'));
