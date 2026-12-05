@@ -1,6 +1,6 @@
 # 🛒 Sales Management System - Fullstack
 
-> 📌 Pinned Project | 🚧 Under Construction
+> 📌 Pinned Project 
 > 🚧 Under construction - Login and some pages are already working, others exist but have errors and I'm fixing them.
 
 A complete sales management system with 10 modules, built with Angular 17 + Node.js + MySQL. Designed for small businesses to manage sales, stock, employees and finances in one place.
