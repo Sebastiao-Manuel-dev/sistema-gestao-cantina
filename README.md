@@ -19,6 +19,7 @@ A complete sales management system with 10 modules, built with Angular 17 + Node
 
 ## 🚧 Not Done Yet / To Do
 - [ ] Dashboard - Main overview with charts
+- [ ] Employee Registration - Build the Structure
 - [ ] Create Account - New user registration
 - [ ] Stock Out - Register products leaving stock
 - [ ] Approve Accounts - Admin approves new companies
