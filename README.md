@@ -1,6 +1,5 @@
-# 🛒 Sales Management System - Fullstack
-
-> 📌 Pinned Project 
+# 🍽️ Canteen Management System - Fullstack
+> �📌 Pinned Project 
 > 🚧 Under construction - Login and some pages are already working, others exist but have errors and I'm fixing them.
 
 A complete sales management system with 10 modules, built with Angular 17 + Node.js + MySQL. Designed for small businesses to manage sales, stock, employees and finances in one place.
@@ -15,7 +14,8 @@ A complete sales management system with 10 modules, built with Angular 17 + Node
 
 ## ⚠️ Already Exists But Has Errors - I'm Fixing
 - [ ] Product Registration - Structure ready, error when saving
-- [ ] Checkout in POS - Structure ready, error when finishing sale
+- [ ] Invoice History - Structure Ready, Missing Invoice Print for 50mm, 54mm, 80mm and Buttons
+-  [ ] Checkout in POS - Structure ready, error when finishing sale
 
 ## 🚧 Not Done Yet / To Do
 - [ ] Dashboard - Main overview with charts
