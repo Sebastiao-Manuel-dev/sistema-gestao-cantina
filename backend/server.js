@@ -1379,8 +1379,15 @@ function gerarSenhaForte(tamanho = 12) {
     const j = crypto.randomInt(i + 1);
     [caracteres[i], caracteres[j]] = [caracteres[j], caracteres[i]];
   }
+<<<<<<< HEAD
   return caracteres.join('');
 }
+=======
+});
+
+app.listen(3000, () => console.log('Servidor da cantina sebastian rodando  na porta 3000'));
+
+>>>>>>> 7754dd391ce5890093031bc866d4741e50a2a52f
 
 async function gerarSenhaNova(nomeUsuario) {
   if (!nomeUsuario) {
