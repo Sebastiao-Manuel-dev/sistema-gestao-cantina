@@ -5,15 +5,6 @@ const bcrypt = require('bcryptjs');
 const cors = require('cors');
 const crypto = require('crypto');
 
-/* =====================================================================
-   CONFIGURAÇÃO
-   Defina estas variáveis de ambiente antes de iniciar:
-     DB_PASSWORD  (obrigatória)  senha do MySQL
-     JWT_SEGREDO  (recomendada)  texto longo e secreto para assinar as sessões
-     ORIGEM_PERMITIDA (opcional) endereço do front-end (padrão: http://localhost:4200)
-     SENHA_ADMIN_INICIAL (opcional) senha do primeiro admin (padrão: 123)
-   ===================================================================== */
-
 if (process.env.db_password === undefined) {
   console.error('Defina a variável de ambiente DB_PASSWORD com a senha do MySQL antes de iniciar o servidor.');
   process.exit(1);
