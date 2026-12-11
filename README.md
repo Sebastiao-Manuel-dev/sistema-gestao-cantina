@@ -1,8 +1,5 @@
 # 🛒 Canteen Management System
 
-> 🔗 **My GitHub:** https://github.com/Sebastiao-Manuel-dev
-> 🔗 **Repository:** https://github.com/Sebastiao-Manuel-dev/sistema-gestao-cantina
-
 ## ✅ WHAT I ALREADY DID - ALL DONE
 
 ### 1. 🔐 Login / Authentication - Done
